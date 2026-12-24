@@ -75,6 +75,6 @@ when landmark overlap exceeds 10%.
 
 ## Layout
 
-- `web/` — Next.js recording, library, catalog search, and upload UI with `/api/*` proxy routes
-- `fp-api/` — FastAPI fingerprint service, SQLite metadata, worker
+- `apps/web/` — Next.js recording, library, catalog search, and upload UI with `/api/*` proxy routes
+- `services/fp-api/` — FastAPI fingerprint service, SQLite metadata, worker
 - `music/` — drop reference tracks here (git-ignored)

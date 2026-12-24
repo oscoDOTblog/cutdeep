@@ -1,4 +1,4 @@
-"""Run with `python -m unittest discover -s fp-api -p 'test_*.py'`."""
+"""Run with `python -m unittest discover -s services/fp-api -p 'test_*.py'`."""
 from __future__ import annotations
 
 import io

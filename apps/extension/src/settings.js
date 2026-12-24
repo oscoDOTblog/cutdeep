@@ -1,4 +1,5 @@
-export const DEFAULT_SERVER = "http://localhost:3000";
+import { DEFAULT_SERVER } from "./server.js";
+
 export const SCAN_LENGTHS = [10, 20];
 
 /** Reduce an address the user typed to an http(s) origin, or null. */

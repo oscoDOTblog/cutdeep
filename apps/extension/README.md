@@ -21,8 +21,22 @@ npm run build
   **Load Temporary Add-on**, and select `apps/extension/dist/firefox/manifest.json`.
   Firefox removes temporary add-ons when it restarts.
 
-The extension talks to `http://localhost:3000`. To use another server, open
-**Settings** in the popup. The browser asks for access to that address.
+This build talks to `http://localhost:3000`. To use another server without
+rebuilding, open **Settings** in the popup. The browser asks for access to that address.
+
+## Build for a deployed site
+
+```sh
+CUTDEEP_SERVER=https://cutdeep.example npm run build
+```
+
+The site becomes the default server, and access to it is granted at install in place of
+localhost. The address must use HTTPS. Each build replaces `dist/`, so run
+`npm run build` again to return to the local app. An address someone has already saved
+in **Settings** takes priority over the build's default.
+
+Set the final domain before publishing to a store. Chrome can disable an installed
+extension after an update that adds a site, until the user accepts the new access.
 
 ## How each browser captures audio
 

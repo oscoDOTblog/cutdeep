@@ -1,9 +1,23 @@
 import assert from "node:assert/strict";
-import { beforeEach, test } from "node:test";
-import { clipFromUrl, clipStart, wav } from "../dist/firefox/remote-clip.js";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { after, beforeEach, test } from "node:test";
+import { pathToFileURL } from "node:url";
+import { build, serverConfig } from "../build.mjs";
 import { loadScans, removeScan, saveTopResult } from "../src/library.js";
 import { listenLinks } from "../src/listen-links.js";
 import { getSettings, serverOrigin, serverPattern } from "../src/settings.js";
+
+// Build into a temporary folder so tests never replace a build in dist/.
+const folder = await mkdtemp(join(tmpdir(), "cutdeep-extension-"));
+after(() => rm(folder, { recursive: true }));
+const local = pathToFileURL(`${folder}/local/`);
+const deployed = pathToFileURL(`${folder}/deployed/`);
+await build({ dist: local });
+await build({ dist: deployed, address: "https://cutdeep.example/" });
+const { clipFromUrl, clipStart, wav } = await import(new URL("firefox/remote-clip.js", local));
+const manifest = async (dist, platform) => JSON.parse(await readFile(new URL(`${platform}/manifest.json`, dist), "utf8"));
 
 let stored;
 beforeEach(() => {
@@ -62,4 +76,27 @@ test("a page cannot make the extension read an arbitrary address", async () => {
   for (const url of ["http://localhost:3000/api/search", "https://bcbits.com.example/a.mp3", "file:///etc/passwd", ""]) {
     await assert.rejects(clipFromUrl({ url, at: 0, duration: 60 }, 10), { message: "blocked-audio" });
   }
+});
+
+test("a build defaults to the local app", async () => {
+  const hosts = ["http://localhost/*", "http://127.0.0.1/*"];
+  assert.deepEqual((await manifest(local, "chrome")).host_permissions, hosts);
+  assert.deepEqual((await manifest(local, "firefox")).host_permissions, [...hosts, "https://*.bcbits.com/*"]);
+});
+
+test("a deployed build uses only that site by default", async () => {
+  assert.deepEqual((await manifest(deployed, "chrome")).host_permissions, ["https://cutdeep.example/*"]);
+  assert.deepEqual((await manifest(deployed, "firefox")).host_permissions,
+    ["https://cutdeep.example/*", "https://*.bcbits.com/*"]);
+  for (const platform of ["chrome", "firefox"]) {
+    const { getSettings: settings } = await import(new URL(`${platform}/settings.js`, deployed));
+    assert.equal((await settings()).server, "https://cutdeep.example");
+  }
+});
+
+test("a deployed address must use https", () => {
+  for (const address of ["http://cutdeep.example", "cutdeep.example", "ftp://cutdeep.example", "nonsense://"]) {
+    assert.throws(() => serverConfig(address), /https address/);
+  }
+  assert.equal(serverConfig("http://localhost:4000").server, "http://localhost:4000");
 });

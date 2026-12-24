@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>CutDeep</title>
+  <link rel="stylesheet" href="theme.css">
+  <script type="module" src="popup.js"></script>
+</head>
+<body class="popup">
+  <header class="bar">
+    <h1><span class="dia" aria-hidden="true">◆</span> cutdeep</h1>
+    <nav>
+      <button id="show-library" type="button" class="text-btn">Library</button>
+      <button id="show-settings" type="button" class="text-btn">Settings</button>
+    </nav>
+  </header>
+  <main>
+    <section id="idle" class="stage" hidden>
+      <button id="listen" class="dial" type="button" aria-label="Identify the music in this tab">◆</button>
+      <div class="dial-label">Tap to cutdeep</div>
+      <p class="hint">Listens to the sound in this tab.</p>
+      <fieldset class="scan-length">
+        <legend>Scan length</legend>
+        <label><input type="radio" name="seconds" value="10"> 10 seconds</label>
+        <label><input type="radio" name="seconds" value="20"> 20 seconds</label>
+      </fieldset>
+    </section>
+
+    <section id="listening" class="stage" hidden>
+      <button class="x-btn" type="button" data-reset aria-label="Cancel listening">✕</button>
+      <div class="rings" aria-hidden="true">
+        <span class="ring"></span><span class="ring"></span><span class="ring"></span>
+        <span class="ring-core">◆</span>
+      </div>
+      <div class="listen-words"><span role="status">Listening…</span> <span id="elapsed"></span></div>
+      <div class="listen-signal">
+        <div class="hp" aria-hidden="true"><i id="level"></i></div>
+        <p id="signal" class="hint" role="status"></p>
+      </div>
+    </section>
+
+    <section id="matching" hidden>
+      <div class="linkstart" role="status">
+        <div class="diamonds" aria-hidden="true"><span>◆</span><span>◆</span><span>◆</span></div>
+        <div class="words">Matching recording…</div>
+        <div class="groove" aria-hidden="true"><i></i></div>
+      </div>
+      <button class="secondary" type="button" data-reset>Cancel</button>
+    </section>
+
+    <section id="done" hidden>
+      <div id="results"></div>
+      <button class="secondary scan-again" type="button" data-reset>Scan again</button>
+    </section>
+
+    <section id="library" hidden>
+      <button id="close-library" type="button" class="text-btn"><span aria-hidden="true">‹</span> Back</button>
+      <h2 class="sec"><span class="dia" aria-hidden="true">◆</span> Library</h2>
+      <div id="scans"></div>
+    </section>
+  </main>
+</body>
+</html>

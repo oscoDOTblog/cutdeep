@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>CutDeep settings</title>
+  <link rel="stylesheet" href="theme.css">
+  <script type="module" src="options.js"></script>
+</head>
+<body class="options">
+  <main>
+    <h1 class="sec"><span class="dia" aria-hidden="true">◆</span> Settings</h1>
+    <form id="form" class="panel">
+      <label for="server">CutDeep address</label>
+      <input id="server" name="server" autocomplete="off" spellcheck="false" aria-describedby="help message" required>
+      <p id="help">The web app that matches your scans. Clips from the tab are sent here.</p>
+      <button type="submit" class="source-btn">Save</button>
+      <p id="message" role="status"></p>
+    </form>
+  </main>
+</body>
+</html>

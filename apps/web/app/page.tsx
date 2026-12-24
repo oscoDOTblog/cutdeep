@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import LinkStart from "./components/LinkStart";
 import ResultCard from "./components/ResultCard";
-import { identifyClip } from "./lib/api";
+import { ScanLimitError, identifyClip } from "./lib/api";
 import { MIN_LIBRARY_OVERLAP, saveScan, type Candidate } from "./lib/scans";
 
 const SCAN_LENGTHS = [10, 20] as const;
@@ -160,9 +160,9 @@ export default function Home() {
             });
             setLibrarySave(saved ? "saved" : "failed");
           }
-        } catch {
+        } catch (e) {
           if (session.current !== active) return;
-          setError("Could not match the recording. Try again.");
+          setError(e instanceof ScanLimitError ? e.message : "Could not match the recording. Try again.");
         }
         session.current = null;
         setPhase("done");

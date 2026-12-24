@@ -6,6 +6,7 @@ services:
       FP_API_URL: http://fp-api:8000
       DB_PATH: /data/meta.db
       CUTDEEP_ADMIN_PASSWORD: ${CUTDEEP_ADMIN_PASSWORD:-}
+      IDENTIFY_PER_MINUTE: ${IDENTIFY_PER_MINUTE:-30}
     volumes: ["db:/data", "tmp-clips:/tmp/clips"]
     depends_on: [fp-api]
 

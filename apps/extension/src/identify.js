@@ -23,6 +23,9 @@ export async function identifyClip(blob, server, signal) {
   } catch (cause) {
     throw new ScanError(`${server} did not answer like a CutDeep server. Check the address in Settings.`, { cause });
   }
+  if (response.status === 429 || response.status === 503) {
+    throw new ScanError(typeof data?.detail === "string" ? data.detail : "CutDeep is busy. Try again soon.");
+  }
   if (!response.ok || !Array.isArray(data.candidates)) {
     throw new ScanError("Could not match the recording. Try again.", { cause: data?.detail });
   }

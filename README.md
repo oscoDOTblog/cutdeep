@@ -26,6 +26,20 @@ remain available without signing in.
 When the lock is enabled, automation can call the protected API routes with
 an `Authorization: Bearer <password>` header. Use HTTPS for remote access.
 
+### Scan limits
+
+Scan is open to everyone, so `/api/identify` limits what callers can use:
+
+- Recordings can be up to 10 MB, and only the first 30 seconds are matched.
+- Each network address can make 30 scans a minute. Set `IDENTIFY_PER_MINUTE` in
+  `.env` to change this.
+- Eight scans are matched at once. Further scans are asked to try again.
+
+The counts are kept in memory by a single web container. For a public site, put one
+reverse proxy in front and do not expose port 3000 directly, because the proxy
+supplies the caller's address. Behind a CDN, configure the proxy to pass on the
+visitor's address, or all visitors will share one limit.
+
 ## Seed the catalog
 
 Open Upload to import a link or add a reference audio file. You can also drop

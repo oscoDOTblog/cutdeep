@@ -1,6 +1,7 @@
 """Cutdeep fingerprint service: ingest reference tracks, identify clips."""
 from __future__ import annotations
 
+import logging
 import re
 import shutil
 import tempfile
@@ -35,6 +36,12 @@ async def lifespan(app: FastAPI):  # noqa: ARG001
 
 
 app = FastAPI(title="cutdeep fp-api", lifespan=lifespan)
+logger = logging.getLogger(__name__)
+
+# The app records 10 or 20 seconds. Anything past this is ignored.
+MAX_CLIP_SECONDS = 30
+DECODE_TIMEOUT_SECONDS = 20
+
 
 @app.get("/health")
 def health() -> dict:
@@ -125,11 +132,12 @@ def identify(file: UploadFile = File(...), top_n: int = Query(5, ge=1, le=50)) -
         with tempfile.NamedTemporaryFile(suffix=suffix) as tmp:
             shutil.copyfileobj(file.file, tmp)
             tmp.flush()
-            samples = decode_mono(tmp.name)
+            samples = decode_mono(tmp.name, max_seconds=MAX_CLIP_SECONDS, timeout=DECODE_TIMEOUT_SECONDS)
             hashes = fingerprint_hashes(samples)
             speaker = speaker_hashes(samples)
-    except Exception as e:  # noqa: BLE001
-        raise HTTPException(status_code=400, detail=f"decode failed: {e}")
+    except Exception:  # noqa: BLE001
+        logger.exception("Could not decode a scan")
+        raise HTTPException(status_code=400, detail="Could not read this recording.")
     candidates = store.match(hashes, top_n=top_n, speaker=speaker)
     return {
         "query_hashes": len(hashes) + len(speaker),

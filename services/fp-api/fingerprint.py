@@ -30,15 +30,17 @@ UPLOAD_INPUT_OPTIONS = (
 )
 
 
-def decode_mono(path: str | Path, *, uploaded: bool = False) -> np.ndarray:
-    """Decode any audio file to mono 11025Hz float32 via ffmpeg."""
+def decode_mono(path: str | Path, *, uploaded: bool = False, max_seconds: int | None = None,
+                timeout: float | None = None) -> np.ndarray:
+    """Decode any audio file to mono 11025Hz float32 via ffmpeg, up to max_seconds of it."""
     with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
         out = tmp.name
     try:
         subprocess.run(
-            ["ffmpeg", "-v", "error", "-y", *(UPLOAD_INPUT_OPTIONS if uploaded else ()), "-i", str(path),
+            ["ffmpeg", "-v", "error", "-y", *(UPLOAD_INPUT_OPTIONS if uploaded else ()),
+             *(("-t", str(max_seconds)) if max_seconds else ()), "-i", str(path),
              "-ac", "1", "-ar", str(SR), "-f", "f32le", out],
-            check=True,
+            check=True, timeout=timeout,
         )
         return np.fromfile(out, dtype=np.float32).copy()
     finally:

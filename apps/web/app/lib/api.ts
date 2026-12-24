@@ -19,6 +19,9 @@ export function apiError(data: any, fallback: string): string {
   return fallback;
 }
 
+/** The server asked this scan to wait. The message is suitable for display. */
+export class ScanLimitError extends Error {}
+
 export async function identifyClip(blob: Blob, name: string, signal?: AbortSignal): Promise<Candidate[]> {
   const fd = new FormData();
   fd.append("file", blob, name);
@@ -29,6 +32,7 @@ export async function identifyClip(blob: Blob, name: string, signal?: AbortSigna
     throw new Error("could not reach the matching service — is fp-api running?");
   }
   const { ok, data } = await readJson(res);
+  if (res.status === 429 || res.status === 503) throw new ScanLimitError(apiError(data, "CutDeep is busy. Try again soon."));
   if (!ok) throw new Error(apiError(data, "identify failed"));
   return (data.candidates ?? []) as Candidate[];
 }

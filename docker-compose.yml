@@ -1,6 +1,6 @@
 services:
   web:
-    build: ./web
+    build: ./apps/web
     ports: ["3000:3000"]
     environment:
       FP_API_URL: http://fp-api:8000
@@ -10,7 +10,7 @@ services:
     depends_on: [fp-api]
 
   fp-api:
-    build: ./fp-api
+    build: ./services/fp-api
     expose: ["8000"]
     volumes: ["index:/index", "tmp-clips:/tmp/clips", "db:/data"]
     environment:
@@ -18,7 +18,7 @@ services:
       IMPORT_WORKERS: "3"
 
   worker:
-    build: ./fp-api
+    build: ./services/fp-api
     command: ["python", "worker.py"]
     volumes: ["db:/data", "index:/index", "./music:/music:ro"]
     environment:
